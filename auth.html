@@ -1,0 +1,928 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Snakes & Ladders - Authentication</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Times New Roman', serif;
+            background: linear-gradient(135deg, #8B4513 0%, #A0522D 25%, #CD853F 50%, #DEB887 75%, #F4A460 100%);
+            min-height: 100vh;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            padding: 20px;
+        }
+
+        .auth-container {
+            background: linear-gradient(145deg, #F5DEB3, #DEB887);
+            padding: 40px;
+            border-radius: 20px;
+            box-shadow: 0 15px 35px rgba(0, 0, 0, 0.4);
+            border: 3px solid #8B4513;
+            max-width: 500px;
+            width: 100%;
+        }
+
+        .auth-header {
+            text-align: center;
+            margin-bottom: 30px;
+        }
+
+        .auth-header h1 {
+            color: #8B4513;
+            font-size: 2.5em;
+            margin-bottom: 10px;
+            text-shadow: 2px 2px 4px rgba(0, 0, 0, 0.3);
+        }
+
+        .auth-header p {
+            color: #A0522D;
+            font-size: 1.1em;
+        }
+
+        .auth-form {
+            display: none;
+        }
+
+        .auth-form.active {
+            display: block;
+        }
+
+        .form-group {
+            margin-bottom: 20px;
+        }
+
+        .form-group label {
+            display: block;
+            margin-bottom: 8px;
+            color: #8B4513;
+            font-weight: bold;
+        }
+
+        .form-group input,
+        .form-group select {
+            width: 100%;
+            padding: 12px;
+            border: 2px solid #8B4513;
+            border-radius: 8px;
+            font-size: 16px;
+            background: rgba(255, 248, 220, 0.8);
+            color: #2F1B14;
+        }
+
+        .form-group input:focus,
+        .form-group select:focus {
+            outline: none;
+            border-color: #DAA520;
+            box-shadow: 0 0 10px rgba(218, 165, 32, 0.5);
+        }
+
+        .btn {
+            width: 100%;
+            padding: 12px;
+            background: linear-gradient(145deg, #8B4513, #DAA520);
+            color: #FFF8DC;
+            border: 2px solid #DAA520;
+            border-radius: 8px;
+            cursor: pointer;
+            font-family: 'Times New Roman', serif;
+            font-weight: bold;
+            font-size: 16px;
+            transition: all 0.3s ease;
+            margin-top: 10px;
+        }
+
+        .btn:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 6px 20px rgba(0, 0, 0, 0.4);
+        }
+
+        .btn:disabled {
+            opacity: 0.5;
+            cursor: not-allowed;
+        }
+
+        .social-buttons {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 10px;
+            margin: 20px 0;
+        }
+
+        .social-btn {
+            padding: 10px;
+            border: 2px solid #8B4513;
+            border-radius: 8px;
+            background: white;
+            cursor: pointer;
+            font-weight: bold;
+            transition: all 0.3s ease;
+            font-size: 14px;
+        }
+
+        .social-btn:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 4px 12px rgba(0, 0, 0, 0.2);
+        }
+
+        .social-btn.facebook {
+            color: #1877F2;
+        }
+
+        .social-btn.google {
+            color: #EA4335;
+        }
+
+        .toggle-form {
+            text-align: center;
+            margin-top: 20px;
+            color: #8B4513;
+        }
+
+        .toggle-form a {
+            color: #DAA520;
+            cursor: pointer;
+            text-decoration: underline;
+            font-weight: bold;
+        }
+
+        .toggle-form a:hover {
+            color: #8B4513;
+        }
+
+        .message {
+            padding: 12px;
+            border-radius: 8px;
+            margin-bottom: 20px;
+            display: none;
+        }
+
+        .message.success {
+            background: rgba(144, 238, 144, 0.3);
+            color: #2d5016;
+            border: 2px solid #228B22;
+            display: block;
+        }
+
+        .message.error {
+            background: rgba(255, 182, 193, 0.3);
+            color: #8B0000;
+            border: 2px solid #DC143C;
+            display: block;
+        }
+
+        .loading {
+            display: none;
+            text-align: center;
+            color: #8B4513;
+        }
+
+        .loading.active {
+            display: block;
+        }
+
+        .spinner {
+            border: 4px solid rgba(139, 69, 19, 0.1);
+            border-top: 4px solid #8B4513;
+            border-radius: 50%;
+            width: 40px;
+            height: 40px;
+            animation: spin 1s linear infinite;
+            margin: 20px auto;
+        }
+
+        @keyframes spin {
+            0% { transform: rotate(0deg); }
+            100% { transform: rotate(360deg); }
+        }
+
+        .profile-section {
+            display: none;
+        }
+
+        .profile-section.active {
+            display: block;
+        }
+
+        .profile-header {
+            text-align: center;
+            margin-bottom: 30px;
+        }
+
+        .profile-avatar {
+            width: 100px;
+            height: 100px;
+            border-radius: 50%;
+            background: #DAA520;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 50px;
+            margin: 0 auto 15px;
+            border: 3px solid #8B4513;
+        }
+
+        .profile-info {
+            background: rgba(255, 248, 220, 0.5);
+            padding: 15px;
+            border-radius: 8px;
+            margin-bottom: 20px;
+            border: 2px solid #DAA520;
+        }
+
+        .profile-info p {
+            margin: 8px 0;
+            color: #2F1B14;
+        }
+
+        .profile-info strong {
+            color: #8B4513;
+        }
+
+        .stats-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 10px;
+            margin: 20px 0;
+        }
+
+        .stat-box {
+            background: rgba(255, 248, 220, 0.5);
+            padding: 15px;
+            border-radius: 8px;
+            border: 2px solid #DAA520;
+            text-align: center;
+        }
+
+        .stat-value {
+            font-size: 24px;
+            font-weight: bold;
+            color: #8B4513;
+        }
+
+        .stat-label {
+            font-size: 12px;
+            color: #A0522D;
+            margin-top: 5px;
+        }
+
+        .friends-list {
+            max-height: 300px;
+            overflow-y: auto;
+            margin: 20px 0;
+        }
+
+        .friend-item {
+            background: rgba(255, 248, 220, 0.5);
+            padding: 10px;
+            border-radius: 8px;
+            margin-bottom: 10px;
+            border: 1px solid #DAA520;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .friend-name {
+            color: #8B4513;
+            font-weight: bold;
+        }
+
+        .friend-action {
+            background: #DAA520;
+            color: white;
+            border: none;
+            padding: 5px 10px;
+            border-radius: 5px;
+            cursor: pointer;
+            font-size: 12px;
+        }
+
+        .friend-action:hover {
+            background: #8B4513;
+        }
+
+        @media (max-width: 480px) {
+            .auth-container {
+                padding: 20px;
+            }
+
+            .auth-header h1 {
+                font-size: 2em;
+            }
+
+            .social-buttons {
+                grid-template-columns: 1fr;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="auth-container">
+        <!-- Login Form -->
+        <div id="login-form" class="auth-form active">
+            <div class="auth-header">
+                <h1>🐍🪜 Snakes & Ladders</h1>
+                <p>Login to Your Account</p>
+            </div>
+
+            <div id="login-message" class="message"></div>
+            <div id="login-loading" class="loading">
+                <div class="spinner"></div>
+                <p>Logging in...</p>
+            </div>
+
+            <form onsubmit="handleLogin(event)">
+                <div class="form-group">
+                    <label for="login-username">Username or Email:</label>
+                    <input type="text" id="login-username" required>
+                </div>
+
+                <div class="form-group">
+                    <label for="login-password">Password:</label>
+                    <input type="password" id="login-password" required>
+                </div>
+
+                <button type="submit" class="btn">Login</button>
+            </form>
+
+            <div class="social-buttons">
+                <button class="social-btn facebook" onclick="loginWithFacebook()">
+                    👍 Facebook
+                </button>
+                <button class="social-btn google" onclick="loginWithGoogle()">
+                    🔍 Google
+                </button>
+            </div>
+
+            <div class="toggle-form">
+                Don't have an account? <a onclick="switchForm('register')">Register here</a>
+            </div>
+        </div>
+
+        <!-- Register Form -->
+        <div id="register-form" class="auth-form">
+            <div class="auth-header">
+                <h1>🐍🪜 Snakes & Ladders</h1>
+                <p>Create Your Account</p>
+            </div>
+
+            <div id="register-message" class="message"></div>
+            <div id="register-loading" class="loading">
+                <div class="spinner"></div>
+                <p>Creating account...</p>
+            </div>
+
+            <form onsubmit="handleRegister(event)">
+                <div class="form-group">
+                    <label for="register-username">Username:</label>
+                    <input type="text" id="register-username" required>
+                </div>
+
+                <div class="form-group">
+                    <label for="register-email">Email:</label>
+                    <input type="email" id="register-email" required>
+                </div>
+
+                <div class="form-group">
+                    <label for="register-display-name">Display Name:</label>
+                    <input type="text" id="register-display-name">
+                </div>
+
+                <div class="form-group">
+                    <label for="register-password">Password:</label>
+                    <input type="password" id="register-password" required>
+                </div>
+
+                <div class="form-group">
+                    <label for="register-confirm-password">Confirm Password:</label>
+                    <input type="password" id="register-confirm-password" required>
+                </div>
+
+                <button type="submit" class="btn">Register</button>
+            </form>
+
+            <div class="toggle-form">
+                Already have an account? <a onclick="switchForm('login')">Login here</a>
+            </div>
+        </div>
+
+        <!-- Profile Section -->
+        <div id="profile-section" class="profile-section">
+            <div class="auth-header">
+                <h1>👤 My Profile</h1>
+            </div>
+
+            <div class="profile-header">
+                <div class="profile-avatar" id="profile-avatar">👤</div>
+                <h2 id="profile-display-name">Player Name</h2>
+                <p id="profile-username" style="color: #A0522D;">@username</p>
+            </div>
+
+            <div class="profile-info">
+                <p><strong>Email:</strong> <span id="profile-email">email@example.com</span></p>
+                <p><strong>Member Since:</strong> <span id="profile-joined">Date</span></p>
+                <p><strong>Last Login:</strong> <span id="profile-last-login">Date</span></p>
+            </div>
+
+            <div class="stats-grid">
+                <div class="stat-box">
+                    <div class="stat-value" id="stat-games">0</div>
+                    <div class="stat-label">Games Played</div>
+                </div>
+                <div class="stat-box">
+                    <div class="stat-value" id="stat-wins">0</div>
+                    <div class="stat-label">Games Won</div>
+                </div>
+                <div class="stat-box">
+                    <div class="stat-value" id="stat-win-rate">0%</div>
+                    <div class="stat-label">Win Rate</div>
+                </div>
+                <div class="stat-box">
+                    <div class="stat-value" id="stat-best-time">--</div>
+                    <div class="stat-label">Best Time</div>
+                </div>
+            </div>
+
+            <button class="btn" onclick="startGame()" style="background: linear-gradient(145deg, #228B22, #32CD32); border-color: #32CD32;">🎮 Start Game</button>
+            <button class="btn" onclick="showFriends()">👥 View Friends</button>
+            <button class="btn" onclick="showShareOptions()">📤 Share Statistics</button>
+            <button class="btn" onclick="logout()">🚪 Logout</button>
+        </div>
+
+        <!-- Friends Section -->
+        <div id="friends-section" class="profile-section">
+            <div class="auth-header">
+                <h1>👥 Friends</h1>
+            </div>
+
+            <div class="form-group">
+                <label for="add-friend-input">Add Friend:</label>
+                <input type="text" id="add-friend-input" placeholder="Enter username">
+                <button class="btn" onclick="addFriend()">Add Friend</button>
+            </div>
+
+            <div id="friends-list" class="friends-list"></div>
+
+            <button class="btn" onclick="showProfile()">Back to Profile</button>
+        </div>
+
+        <!-- Share Section -->
+        <div id="share-section" class="profile-section">
+            <div class="auth-header">
+                <h1>📤 Share Your Statistics</h1>
+            </div>
+
+            <div class="social-buttons">
+                <button class="social-btn facebook" onclick="shareToFacebook()">
+                    👍 Facebook
+                </button>
+                <button class="social-btn google" onclick="shareToTwitter()">
+                    🐦 Twitter
+                </button>
+            </div>
+
+            <div style="margin: 20px 0;">
+                <button class="social-btn" onclick="shareToWhatsApp()" style="width: 100%; background: #25D366; color: white;">
+                    💬 WhatsApp
+                </button>
+                <button class="social-btn" onclick="shareViaEmail()" style="width: 100%; background: #EA4335; color: white; margin-top: 10px;">
+                    ✉️ Email
+                </button>
+                <button class="social-btn" onclick="copyShareLink()" style="width: 100%; background: #8B4513; color: white; margin-top: 10px;">
+                    🔗 Copy Link
+                </button>
+            </div>
+
+            <button class="btn" onclick="showProfile()">Back to Profile</button>
+        </div>
+    </div>
+
+    <script>
+        // Global state
+        let currentUser = null;
+        let sessionToken = null;
+
+        // Initialize
+        window.addEventListener('load', () => {
+            checkSession();
+            handleOAuthCallback();
+        });
+
+        // Handle OAuth callback
+        function handleOAuthCallback() {
+            const params = new URLSearchParams(window.location.search);
+            const sessionToken = params.get('session_token');
+            const loginSuccess = params.get('login');
+            const error = params.get('error');
+            
+            if (error) {
+                showMessage('login', 'OAuth Error: ' + error, 'error');
+                return;
+            }
+            
+            if (sessionToken && loginSuccess) {
+                sessionToken = sessionToken;
+                localStorage.setItem('sessionToken', sessionToken);
+                
+                // Verify session and get user info
+                fetch('php/auth-api.php?action=verify_session&session_token=' + encodeURIComponent(sessionToken))
+                    .then(response => response.json())
+                    .then(data => {
+                        if (data.success) {
+                            currentUser = data.data;
+                            localStorage.setItem('currentUser', JSON.stringify(currentUser));
+                            showMessage('login', 'Login successful!', 'success');
+                            setTimeout(() => showProfile(), 1500);
+                        } else {
+                            showMessage('login', 'Session verification failed', 'error');
+                        }
+                    })
+                    .catch(err => {
+                        showMessage('login', 'Error verifying session: ' + err.message, 'error');
+                    });
+            }
+        }
+
+        // ==================== AUTHENTICATION ====================
+
+        function handleLogin(event) {
+            event.preventDefault();
+
+            const username = document.getElementById('login-username').value;
+            const password = document.getElementById('login-password').value;
+
+            showLoading('login');
+
+            fetch('php/auth-api.php', {
+                method: 'POST',
+                headers: {
+                    'Content-Type': 'application/x-www-form-urlencoded',
+                },
+                body: `action=login&username=${encodeURIComponent(username)}&password=${encodeURIComponent(password)}`
+            })
+            .then(response => response.json())
+            .then(data => {
+                hideLoading('login');
+                if (data.success) {
+                    currentUser = data.data;
+                    sessionToken = data.data.session_token;
+                    localStorage.setItem('sessionToken', sessionToken);
+                    localStorage.setItem('currentUser', JSON.stringify(currentUser));
+                    showMessage('login', 'Login successful!', 'success');
+                    setTimeout(() => showProfile(), 1500);
+                } else {
+                    showMessage('login', data.error, 'error');
+                }
+            })
+            .catch(error => {
+                hideLoading('login');
+                showMessage('login', 'Login failed: ' + error.message, 'error');
+            });
+        }
+
+        function handleRegister(event) {
+            event.preventDefault();
+
+            const username = document.getElementById('register-username').value;
+            const email = document.getElementById('register-email').value;
+            const displayName = document.getElementById('register-display-name').value;
+            const password = document.getElementById('register-password').value;
+            const confirmPassword = document.getElementById('register-confirm-password').value;
+
+            if (password !== confirmPassword) {
+                showMessage('register', 'Passwords do not match', 'error');
+                return;
+            }
+
+            showLoading('register');
+
+            fetch('php/auth-api.php', {
+                method: 'POST',
+                headers: {
+                    'Content-Type': 'application/x-www-form-urlencoded',
+                },
+                body: `action=register&username=${encodeURIComponent(username)}&email=${encodeURIComponent(email)}&display_name=${encodeURIComponent(displayName)}&password=${encodeURIComponent(password)}`
+            })
+            .then(response => response.json())
+            .then(data => {
+                hideLoading('register');
+                if (data.success) {
+                    currentUser = data.data;
+                    sessionToken = data.data.session_token;
+                    localStorage.setItem('sessionToken', sessionToken);
+                    localStorage.setItem('currentUser', JSON.stringify(currentUser));
+                    showMessage('register', 'Registration successful! Logging in...', 'success');
+                    setTimeout(() => showProfile(), 1500);
+                } else {
+                    showMessage('register', data.error, 'error');
+                }
+            })
+            .catch(error => {
+                hideLoading('register');
+                showMessage('register', 'Registration failed: ' + error.message, 'error');
+            });
+        }
+
+        function logout() {
+            if (sessionToken) {
+                fetch('php/auth-api.php', {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/x-www-form-urlencoded',
+                    },
+                    body: `action=logout&session_token=${encodeURIComponent(sessionToken)}`
+                });
+            }
+
+            currentUser = null;
+            sessionToken = null;
+            localStorage.removeItem('sessionToken');
+            localStorage.removeItem('currentUser');
+            switchForm('login');
+        }
+
+        function checkSession() {
+            const savedToken = localStorage.getItem('sessionToken');
+            const savedUser = localStorage.getItem('currentUser');
+
+            if (savedToken && savedUser) {
+                sessionToken = savedToken;
+                currentUser = JSON.parse(savedUser);
+                showProfile();
+            }
+        }
+
+        // ==================== UI FUNCTIONS ====================
+
+        function switchForm(formName) {
+            document.querySelectorAll('.auth-form').forEach(form => {
+                form.classList.remove('active');
+            });
+            document.getElementById(formName + '-form').classList.add('active');
+        }
+
+        function showProfile() {
+            document.querySelectorAll('.auth-form, .profile-section').forEach(el => {
+                el.classList.remove('active');
+            });
+            document.getElementById('profile-section').classList.add('active');
+            loadProfile();
+        }
+
+        function showFriends() {
+            document.getElementById('profile-section').classList.remove('active');
+            document.getElementById('friends-section').classList.add('active');
+            loadFriends();
+        }
+
+        function showShareOptions() {
+            document.getElementById('profile-section').classList.remove('active');
+            document.getElementById('share-section').classList.add('active');
+        }
+
+        function showMessage(formId, message, type) {
+            const messageEl = document.getElementById(formId + '-message');
+            messageEl.textContent = message;
+            messageEl.className = 'message ' + type;
+            setTimeout(() => {
+                messageEl.className = 'message';
+            }, 5000);
+        }
+
+        function showLoading(formId) {
+            document.getElementById(formId + '-loading').classList.add('active');
+        }
+
+        function hideLoading(formId) {
+            document.getElementById(formId + '-loading').classList.remove('active');
+        }
+
+        // ==================== PROFILE FUNCTIONS ====================
+
+        function loadProfile() {
+            if (!currentUser) return;
+
+            document.getElementById('profile-display-name').textContent = currentUser.display_name || currentUser.username;
+            document.getElementById('profile-username').textContent = '@' + currentUser.username;
+            document.getElementById('profile-email').textContent = currentUser.email;
+            document.getElementById('profile-avatar').textContent = currentUser.display_name ? currentUser.display_name[0].toUpperCase() : '👤';
+
+            // Load statistics
+            fetch('php/auth-api.php?action=get_statistics&session_token=' + encodeURIComponent(sessionToken))
+                .then(response => response.json())
+                .then(data => {
+                    if (data.success) {
+                        const stats = data.data;
+                        document.getElementById('stat-games').textContent = stats.total_games || 0;
+                        document.getElementById('stat-wins').textContent = stats.total_wins || 0;
+                        const winRate = stats.total_games > 0 ? Math.round((stats.total_wins / stats.total_games) * 100) : 0;
+                        document.getElementById('stat-win-rate').textContent = winRate + '%';
+                        document.getElementById('stat-best-time').textContent = stats.best_time ? stats.best_time + 's' : '--';
+                    }
+                });
+        }
+
+        function loadFriends() {
+            fetch('php/auth-api.php?action=get_friends&session_token=' + encodeURIComponent(sessionToken))
+                .then(response => response.json())
+                .then(data => {
+                    if (data.success) {
+                        const friendsList = document.getElementById('friends-list');
+                        friendsList.innerHTML = '';
+
+                        if (data.data.friends.length === 0) {
+                            friendsList.innerHTML = '<p style="text-align: center; color: #A0522D;">No friends yet. Add some!</p>';
+                            return;
+                        }
+
+                        data.data.friends.forEach(friend => {
+                            const friendEl = document.createElement('div');
+                            friendEl.className = 'friend-item';
+                            friendEl.innerHTML = `
+                                <span class="friend-name">${friend.display_name || friend.username}</span>
+                                <button class="friend-action" onclick="inviteFriend('${friend.username}')">Invite</button>
+                            `;
+                            friendsList.appendChild(friendEl);
+                        });
+                    }
+                });
+        }
+
+        function addFriend() {
+            const username = document.getElementById('add-friend-input').value;
+            if (!username) {
+                alert('Please enter a username');
+                return;
+            }
+
+            fetch('php/auth-api.php', {
+                method: 'POST',
+                headers: {
+                    'Content-Type': 'application/x-www-form-urlencoded',
+                },
+                body: `action=add_friend&friend_username=${encodeURIComponent(username)}&session_token=${encodeURIComponent(sessionToken)}`
+            })
+            .then(response => response.json())
+            .then(data => {
+                if (data.success) {
+                    alert('Friend request sent!');
+                    document.getElementById('add-friend-input').value = '';
+                    loadFriends();
+                } else {
+                    alert('Error: ' + data.error);
+                }
+            });
+        }
+
+        function inviteFriend(username) {
+            const message = prompt('Enter invitation message:', 'Join me for a game!');
+            if (!message) return;
+
+            fetch('php/auth-api.php', {
+                method: 'POST',
+                headers: {
+                    'Content-Type': 'application/x-www-form-urlencoded',
+                },
+                body: `action=send_invitation&recipient_username=${encodeURIComponent(username)}&message=${encodeURIComponent(message)}&session_token=${encodeURIComponent(sessionToken)}`
+            })
+            .then(response => response.json())
+            .then(data => {
+                if (data.success) {
+                    alert('Invitation sent!');
+                } else {
+                    alert('Error: ' + data.error);
+                }
+            });
+        }
+
+        // ==================== SHARING FUNCTIONS ====================
+
+        function shareToFacebook() {
+            fetch('php/auth-api.php', {
+                method: 'POST',
+                headers: {
+                    'Content-Type': 'application/x-www-form-urlencoded',
+                },
+                body: `action=share_game&share_type=facebook&session_token=${encodeURIComponent(sessionToken)}`
+            })
+            .then(response => response.json())
+            .then(data => {
+                if (data.success) {
+                    const shareUrl = `https://www.facebook.com/sharer/sharer.php?u=${encodeURIComponent(data.data.share_url)}`;
+                    window.open(shareUrl, '_blank', 'width=600,height=400');
+                }
+            });
+        }
+
+        function shareToTwitter() {
+            fetch('php/auth-api.php', {
+                method: 'POST',
+                headers: {
+                    'Content-Type': 'application/x-www-form-urlencoded',
+                },
+                body: `action=share_game&share_type=twitter&session_token=${encodeURIComponent(sessionToken)}`
+            })
+            .then(response => response.json())
+            .then(data => {
+                if (data.success) {
+                    const text = `Check out my Snakes & Ladders stats! ${data.data.share_url}`;
+                    const shareUrl = `https://twitter.com/intent/tweet?text=${encodeURIComponent(text)}`;
+                    window.open(shareUrl, '_blank', 'width=600,height=400');
+                }
+            });
+        }
+
+        function shareToWhatsApp() {
+            fetch('php/auth-api.php', {
+                method: 'POST',
+                headers: {
+                    'Content-Type': 'application/x-www-form-urlencoded',
+                },
+                body: `action=share_game&share_type=whatsapp&session_token=${encodeURIComponent(sessionToken)}`
+            })
+            .then(response => response.json())
+            .then(data => {
+                if (data.success) {
+                    const text = `Check out my Snakes & Ladders stats! ${data.data.share_url}`;
+                    const shareUrl = `https://wa.me/?text=${encodeURIComponent(text)}`;
+                    window.open(shareUrl, '_blank');
+                }
+            });
+        }
+
+        function shareViaEmail() {
+            fetch('php/auth-api.php', {
+                method: 'POST',
+                headers: {
+                    'Content-Type': 'application/x-www-form-urlencoded',
+                },
+                body: `action=share_game&share_type=email&session_token=${encodeURIComponent(sessionToken)}`
+            })
+            .then(response => response.json())
+            .then(data => {
+                if (data.success) {
+                    const subject = 'Check out my Snakes & Ladders Statistics!';
+                    const body = `I've been playing Snakes & Ladders! Check out my stats: ${data.data.share_url}`;
+                    window.location.href = `mailto:?subject=${encodeURIComponent(subject)}&body=${encodeURIComponent(body)}`;
+                }
+            });
+        }
+
+        function copyShareLink() {
+            fetch('php/auth-api.php', {
+                method: 'POST',
+                headers: {
+                    'Content-Type': 'application/x-www-form-urlencoded',
+                },
+                body: `action=share_game&share_type=link&session_token=${encodeURIComponent(sessionToken)}`
+            })
+            .then(response => response.json())
+            .then(data => {
+                if (data.success) {
+                    navigator.clipboard.writeText(data.data.share_url);
+                    alert('Share link copied to clipboard!');
+                }
+            });
+        }
+
+        // ==================== SOCIAL LOGIN ====================
+
+        function loginWithFacebook() {
+            // Facebook OAuth implementation
+            const facebookAppId = 'YOUR_FACEBOOK_APP_ID'; // Replace with your Facebook App ID
+            const redirectUri = encodeURIComponent(window.location.origin + '/snakes-ladders/php/facebook-callback.php');
+            const facebookAuthUrl = `https://www.facebook.com/v18.0/dialog/oauth?client_id=${facebookAppId}&redirect_uri=${redirectUri}&scope=email,public_profile`;
+            window.location.href = facebookAuthUrl;
+        }
+
+        function loginWithGoogle() {
+            // Google OAuth implementation
+            const googleClientId = 'YOUR_GOOGLE_CLIENT_ID.apps.googleusercontent.com'; // Replace with your Google Client ID
+            const redirectUri = encodeURIComponent(window.location.origin + '/snakes-ladders/php/google-callback.php');
+            const googleAuthUrl = `https://accounts.google.com/o/oauth2/v2/auth?client_id=${googleClientId}&redirect_uri=${redirectUri}&response_type=code&scope=email%20profile`;
+            window.location.href = googleAuthUrl;
+        }
+
+        // ==================== GAME FUNCTIONS ====================
+
+        function startGame() {
+            if (!sessionToken) {
+                alert('Please login first');
+                return;
+            }
+            
+            // Redirect to game page
+            window.location.href = 'index.html?session_token=' + encodeURIComponent(sessionToken);
+        }
+    </script>
+</body>
+</html>
